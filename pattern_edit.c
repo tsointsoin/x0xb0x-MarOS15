@@ -231,10 +231,10 @@ void write_param_preset( uint8_t idx )
     buf[0] = 0x4;
     buf[1] = 0x41;
  
-    uint8_t *b = buf + 2;
-    for (i=1; i<11; ++i)
-        *b++ = *tk_paras[i];
-    
+	uint8_t *b = buf + 2;
+	for (i=1; i<11; ++i)
+		*b++ = *tk_paras[i];
+
 	spieeprom_write(buf, preset_addr,PRESET_SIZE_USED);
 	internal_eeprom_write8(TEMPO_EEADDR_L, tempo);
 }
@@ -729,33 +729,40 @@ void edit_pattern()
 	} 
 
 	/* Backwards rotating... */
+	p_len = findEOP();
 	if( (next=is_pressed(KEY_NEXT)) && just_pressed(KEY_PREV))
 	{
-		uint8_t i = 0;
-		uint8_t first = pattern_buff[0];
-		while(i < p_len - 1)
+		if(p_len > 1)
 		{
-			pattern_buff[i] = pattern_buff[i + 1];
-			i++;
-		}
+			uint8_t i = 0;
+			uint8_t first = pattern_buff[0];
+			while(i < p_len - 1)
+			{
+				pattern_buff[i] = pattern_buff[i + 1];
+				i++;
+			}
 
-		pattern_buff[i] = first;
-		dirtyflag = 1;
-		inhibit=1; 
+			pattern_buff[i] = first;
+			dirtyflag = 1;
+		}
+		inhibit=1;
 	}
 	else if( (prev=is_pressed(KEY_PREV)) && just_pressed(KEY_NEXT) )
-	{	// forward rotating step 16=>1, 1=>2 ... 
+	{	// forward rotating step 16=>1, 1=>2 ...
 
-		uint8_t i = p_len;
-		uint8_t last = pattern_buff[i];
-		while (i > 0)
+		if(p_len > 1)
 		{
-			pattern_buff[i] = pattern_buff[i - 1];
-			i--;
-		}
-		pattern_buff[0] = last;
+			uint8_t i = p_len - 1;
+			uint8_t last = pattern_buff[i];
+			while (i > 0)
+			{
+				pattern_buff[i] = pattern_buff[i - 1];
+				i--;
+			}
+			pattern_buff[0] = last;
 
-		dirtyflag = 1;
+			dirtyflag = 1;
+		}
 		inhibit=1;
 	}
 	else if(inhibit && !next && !prev)	// prev can only be undefined when next is true - so no problem.
