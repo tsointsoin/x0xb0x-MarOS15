@@ -165,7 +165,7 @@ void read_keypad(uint8_t *switchinput)
 	{
 		SPDR = 0;
 		while(!(SPSR & (1 << SPIF)));
-			switchinput[i] = SPDR;
+		switchinput[i] = SPDR;
 	}
 	sei();
 }

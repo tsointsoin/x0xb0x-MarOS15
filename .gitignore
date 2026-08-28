@@ -1,1 +1,14 @@
 Debug/
+
+# Build artifacts
+out/
+*.o
+*.elf
+*.hex
+*.eep
+*.lss
+*.map
+
+# Editor/OS junk
+power
+FUNCTION
